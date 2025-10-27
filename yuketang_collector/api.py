@@ -149,3 +149,31 @@ class YuketangAPI:
             raise APIError(data.get("msg", "Unknown error"))
 
         return data["data"]
+
+    async def score_quiz_problem_result(
+        self,
+        classroom_id: int,
+        problem_id: int,
+        result_id: int,
+        score: float,
+        comment: str = "",
+    ) -> None:
+        url = "https://pro.yuketang.cn/v/quiz/new_score_subj_problem_result/"
+        headers = {
+            "Accept": "application/json, text/plain, */*",
+            "classroom-id": str(classroom_id),
+        }
+        payload = {
+            "classroom_id": classroom_id,
+            "quiz_problem_id": problem_id,
+            "quiz_problem_result_id": result_id,
+            "score": score,
+            "comment": {"content": comment},
+        }
+
+        async with self.session.post(url, headers=headers, json=payload) as response:
+            response.raise_for_status()
+            data = await response.json()
+
+        if data.get("success") is not True:
+            raise APIError(data.get("msg", "Unknown error"))
